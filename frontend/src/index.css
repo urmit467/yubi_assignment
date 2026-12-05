@@ -1,0 +1,697 @@
+/* ============================================================================
+   Bond Pricing Engine — Claymorphism design system
+   Soft, puffy, tactile surfaces with directional double shadows
+   (light from top-left, shadow bottom-right)
+
+   Palette:
+   - bg:        #e6e9ee  (soft cloud)
+   - surface:   #eef2f5  (card face, barely lighter than bg)
+   - shadow-dk: #c7cdd2  (bottom-right shadow)
+   - shadow-lt: #ffffff   (top-left highlight)
+   - text:      #374151   (slate-700)
+   - muted:     #6b7280   (slate-500)
+   - accent:    #8b5cf6   (soft indigo)
+   - accent-lt: rgba(139, 92, 246, 0.18)
+   - ok:        #34d399   (soft emerald)
+   - bad:       #f87171   (soft red)
+   - warn:      #fbbf24   (soft amber)
+   ============================================================================ */
+
+:root {
+  --bg: #e6e9ee;
+  --surface: #eef2f5;
+  --surface-hover: #e5e9ef;
+  --border: rgba(0, 0, 0, 0.06);
+
+  --text: #374151;
+  --text-dim: #6b7280;
+  --muted: #6b7280;
+
+  --shadow-dk: #c7cdd2;
+  --shadow-lt: #ffffff;
+
+  --accent: #8b5cf6;
+  --accent-lt: rgba(139, 92, 246, 0.18);
+  --accent-text: #5b21b6;
+
+  --ok: #34d399;
+  --ok-lt: rgba(52, 211, 153, 0.18);
+  --ok-text: #14532d;
+
+  --bad: #f87171;
+  --bad-lt: rgba(248, 113, 113, 0.18);
+  --bad-text: #7f1d1d;
+
+  --warn: #fbbf24;
+  --warn-lt: rgba(251, 191, 36, 0.18);
+  --warn-text: #713f12;
+
+  /* Claymorphism shadows: directional double */
+  --shadow: 14px 14px 28px var(--shadow-dk), -14px -14px 28px var(--shadow-lt);
+  --shadow-md: 10px 10px 20px var(--shadow-dk), -10px -10px 20px var(--shadow-lt);
+  --shadow-sm: 6px 6px 12px var(--shadow-dk), -6px -6px 12px var(--shadow-lt);
+  --shadow-inset: inset 5px 5px 10px var(--shadow-dk), inset -5px -5px 10px var(--shadow-lt);
+  --shadow-pressed: inset 4px 4px 8px var(--shadow-dk), inset -4px -4px 8px var(--shadow-lt);
+
+  --radius: 32px;
+  --radius-sm: 20px;
+  --radius-pill: 999px;
+
+  --gap: 1.75rem;
+  --max-width: 1400px;
+
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+/* ============================================================================
+   Page shell
+   ============================================================================ */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1rem;
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+.well {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.1rem;
+  background: var(--surface);
+  border: none;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--ok);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--shadow-lt), 0 0 6px var(--ok);
+}
+
+.header h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0;
+}
+
+.header-sub {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: var(--gap);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .page {
+    padding: 1rem 0.75rem;
+  }
+}
+
+/* ============================================================================
+   Cards — clay surfaces
+   ============================================================================ */
+
+.card {
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  animation: floatIn 0.4s ease both;
+}
+
+.card + .card {
+  animation-delay: 0.08s;
+}
+.card + .card + .card {
+  animation-delay: 0.16s;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card-sub {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+}
+
+/* ============================================================================
+   Blotter — clay items
+   ============================================================================ */
+
+.blotter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.blotter-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+}
+
+.blotter-item:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.blotter-item.selected {
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+}
+
+.blotter-item .isin {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-weight: 800;
+  color: var(--text);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.blotter-item .meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.blotter-item .badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hover);
+  color: var(--muted);
+  text-transform: uppercase;
+  box-shadow: var(--shadow-sm);
+}
+
+.blotter-item .badge.ok {
+  background: var(--ok-lt);
+  color: var(--ok-text);
+  box-shadow: 0 0 0 1px var(--ok);
+}
+
+.blotter-btn {
+  background: var(--surface);
+  border: none;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.blotter-btn:hover {
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-md);
+  color: var(--accent-text);
+}
+
+.blotter-btn:active {
+  box-shadow: var(--shadow-pressed);
+  transform: translateY(1px);
+}
+
+/* ============================================================================
+   Controls
+   ============================================================================ */
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 150px;
+}
+
+.control-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.slate-input {
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  box-shadow: var(--shadow-inset);
+}
+
+.slate-input:focus {
+  outline: none;
+  box-shadow: var(--shadow-inset), 0 0 0 4px var(--accent-lt);
+}
+
+.slate-input::placeholder {
+  color: #9ca3af;
+}
+
+.slate-btn {
+  position: relative;
+  background: var(--surface);
+  border: none;
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1.5rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.slate-btn:hover {
+  background: var(--surface-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.slate-btn:active {
+  box-shadow: var(--shadow-pressed);
+  transform: translateY(1px);
+}
+
+.slate-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.slate-btn.secondary {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.slate-btn.primary {
+  background: var(--accent);
+  box-shadow: 8px 8px 16px rgba(139, 92, 246, 0.35),
+    -8px -8px 16px rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+}
+.slate-btn.primary:hover {
+  background: #7c3aed;
+  box-shadow: 10px 10px 20px rgba(139, 92, 246, 0.45),
+    -10px -10px 20px rgba(255, 255, 255, 0.6);
+}
+
+/* ============================================================================
+   Metrics grid — clay tiles
+   ============================================================================ */
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.metric {
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.metric-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.metric-value {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  word-break: break-all;
+}
+
+.metric-value.accent {
+  color: var(--accent-text);
+}
+
+.metric-value.ok {
+  color: var(--ok-text);
+}
+
+.metric-value.bad {
+  color: var(--bad-text);
+}
+
+.metric-change {
+  font-size: 0.7rem;
+  font-weight: 800;
+  margin-top: 0.25rem;
+}
+
+/* ============================================================================
+   Price curve chart
+   ============================================================================ */
+
+.chart-card {
+  margin-top: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.chart-card .card-body {
+  padding: 0;
+  background: transparent;
+}
+
+.chart-svg {
+  width: 100%;
+  height: 240px;
+  display: block;
+  filter: drop-shadow(var(--shadow-sm));
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-area {
+  fill: url(#area-gradient);
+}
+
+.chart-dot {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2.5;
+  cursor: pointer;
+}
+
+.chart-dot:hover {
+  r: 5;
+}
+
+.chart-label {
+  font-size: 0.68rem;
+  fill: var(--muted);
+  text-anchor: middle;
+  font-weight: 800;
+}
+
+.chart-value {
+  font-size: 0.75rem;
+  font-weight: 800;
+  fill: var(--text);
+  text-anchor: middle;
+}
+
+.tooltip {
+  position: absolute;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.5rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 800;
+  pointer-events: none;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* ============================================================================
+   Audit panel — clay fields
+   ============================================================================ */
+
+.audit-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.audit-field {
+  flex: 1;
+  min-width: 130px;
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.8rem 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.audit-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+
+.audit-value {
+  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.audit-value.hash {
+  color: var(--accent-text);
+}
+
+/* ============================================================================
+   Status / empty / error
+   ============================================================================ */
+
+.empty-state {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-state .emoji {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.error-banner {
+  background: var(--bad-lt);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: var(--bad-text);
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.loading-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-hover) 25%,
+    var(--surface) 50%,
+    var(--surface-hover) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-sm);
+  height: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.loading-skeleton.h2 {
+  height: 1.4rem;
+  width: 60%;
+}
+
+.loading-skeleton.p {
+  height: 0.95rem;
+  width: 90%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================================
+   Scrollbar
+   ============================================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b9c0c6;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 2px 2px 4px #aaaebb, inset -2px -2px 4px #ffffff;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* ============================================================================
+   Responsive
+   ============================================================================ */
+
+@media (max-width: 899px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .controls > * {
+    width: 100%;
+  }
+  .slate-btn {
+    width: 100%;
+    text-align: center;
+  }
+}

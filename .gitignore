@@ -1,0 +1,59 @@
+# --- Java / Spring Boot build artifacts ----------------------------------------
+target/
+*.class
+*.jar
+
+# --- Rust (legacy) ------------------------------------------------------------
+**/target/
+Cargo.lock.bak
+
+# --- IDE / editor noise -------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak
+
+# --- Operating system ---------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Python (offline elasticity calibration) ----------------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+.env.local
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Node (frontend tooling) --------------------------------------------------
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# --- Logs / local state -------------------------------------------------------
+*.log
+logs/
+*.db
+*.sqlite
+
+# --- Secrets / credentials ----------------------------------------------------
+.env
+*.secret
+credentials.json
+service-account-*.json
+
+# --- Frontend build output ----------------------------------------------------
+dist/
+.dist/
+.vite/
+
+# --- Docker layer / build cache -----------------------------------------------
+.docker/
