@@ -44,8 +44,15 @@ public final class DayCountFraction {
     private static BigDecimal thirty360Us(LocalDate d1, LocalDate d2) {
         int dd1 = d1.getDayOfMonth();
         int dd2 = d2.getDayOfMonth();
+        boolean adjusted = false;
         if (dd1 == 31) {
             dd1 = 30;
+            adjusted = true;
+        }
+        // NASD 30/360: if d2 is the last day of February and d1 was adjusted to 30,
+        // set d2 to 30 as well.
+        if (adjusted && d2.getMonthValue() == 2 && dd2 == d2.lengthOfMonth()) {
+            dd2 = 30;
         }
         if (dd2 == 31 && dd1 == 30) {
             dd2 = 30;
