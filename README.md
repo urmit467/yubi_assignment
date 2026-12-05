@@ -13,10 +13,12 @@ yubi-challenge-/
 ├── SUBMISSION.md    # technical write-up (<= 800 words, required template)
 ├── Dockerfile       # pinned production container (Maven -> JRE)
 ├── Makefile         # one-command execution routine
-├── backend/         # Spring Boot pricing core (Java 21, BigDecimal)
-│   ├── pom.xml
-│   └── src/main/java/com/yubi/pricing/{...}
-├── tests/           # (removed: was Rust integration tests)
+├── pom.xml          # Maven build (Java 21, BigDecimal)
+├── src/             # Modular, enterprise-grade codebase
+│   ├── main/java/com/yubi/pricing/{...}
+│   └── resources/application.properties
+├── tests/           # Automated test suite (unit, edge-case, invariant)
+│   └── java/com/yubi/pricing/PricingTest.java
 ├── frontend/        # Vite + React 18 + TanStack Query glassmorphism client
 └── python/          # calibrate.py + requirements.txt (offline elasticity calibration)
 ```
@@ -81,7 +83,7 @@ make shell   # drop into a container shell for inspection
 
 ## Dependency pinning
 
-Every dependency in `backend/pom.xml` is pinned via the Spring Boot Bill of
+Every dependency in `pom.xml` is pinned via the Spring Boot Bill of
 Materials (`spring-boot-starter-parent 3.3.0`), and the Docker images are pinned
 by digest-friendly tags (`maven:3.9.6-eclipse-temurin-21` builder →
 `eclipse-temurin:21-jre` runtime). This makes `docker build` reproducible.

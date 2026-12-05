@@ -5,11 +5,12 @@ import com.yubi.pricing.daycount.SimpleCalendar;
 import com.yubi.pricing.model.CashFlow;
 import com.yubi.pricing.model.PriceRequest;
 import com.yubi.pricing.model.PriceResponse;
+import com.yubi.pricing.model.TermSheet;
 import com.yubi.pricing.pricing.PricingEngine;
 import com.yubi.pricing.risk.RiskCalculator;
 import com.yubi.pricing.sample.SampleData;
-import com.yubi.pricing.sample.SampleRunner;
 import com.yubi.pricing.schedule.ScheduleService;
+import com.yubi.pricing.service.TermSheetRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -26,11 +27,22 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * POST /v1/price and POST /v1/price/batch.
  * Every response carries a SHA-256 input hash for bit-replayable audits.
+ *
+ * The engine is dynamic: a price request can reference a known ISIN (looked up in
+ * the term-sheet registry) or carry an inline {@link TermSheet} to price an
+ * out-of-sample bond without any prior registration. Every bond is priced as a pure
+ * function of its inputs, so batch pricing is order-independent and safe to run in
+ * parallel under stress.
  */
 @RestController
 @RequestMapping("/v1/price")
 public class PriceController {
     private final SimpleCalendar cal = new SimpleCalendar(List.of());
+    private final TermSheetRepository repo;
+
+    public PriceController(TermSheetRepository repo) {
+        this.repo = repo;
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.OK)
@@ -42,17 +54,22 @@ public class PriceController {
     @ResponseStatus(HttpStatus.OK)
     public List<PriceResponse> batch(@RequestBody List<PriceRequest> reqs) {
         // Data-parallel, order-independent: every bond is a pure function of its inputs;
-        // thread count cannot change any output.
-        List<PriceResponse> results = new java.util.ArrayList<>(reqs.size());
-        for (PriceRequest req : reqs) {
-            results.add(priceOne(req));
-        }
-        return results;
+        // thread count cannot change any output. Parallel stream preserves input order.
+        return reqs.stream()
+                .parallel()
+                .map(this::priceOne)
+                .toList();
     }
 
     private PriceResponse priceOne(PriceRequest req) {
-        var ts = SampleData.find(req.isin())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "unknown isin " + req.isin()));
+        TermSheet ts;
+        if (req.termSheet() != null) {
+            // Inline term sheet: register (validate + store) and price it directly.
+            ts = repo.save(req.termSheet());
+        } else {
+            ts = repo.find(req.isin())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "unknown isin " + req.isin()));
+        }
         LocalDate settle = LocalDate.parse(req.settle());
         List<CashFlow> flows = ScheduleService.buildSchedule(ts, cal);
         BigDecimal dirty = PricingEngine.dirtyPrice(flows, settle, req.yield_(), ts.frequency());

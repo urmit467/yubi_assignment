@@ -35,7 +35,6 @@ htmlcov/
 
 # --- Node (frontend tooling) --------------------------------------------------
 node_modules/
-package-lock.json
 npm-debug.log*
 
 # --- Logs / local state -------------------------------------------------------
