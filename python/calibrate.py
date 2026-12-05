@@ -4,7 +4,7 @@
 Estimates demand elasticity epsilon per (issuer, tenor, rating) segment from
 historical (price, quantity) observations via ln Q = alpha + epsilon ln P.
 
-Outputs versioned ElasticityModel parameters consumed by the online Rust
+Outputs versioned ElasticityModel parameters consumed by the online Java
 engine. The online engine only *evaluates* the versioned parameters, so it
 stays fully deterministic; calibration itself is offline.
 """

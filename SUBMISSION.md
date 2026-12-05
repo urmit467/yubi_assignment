@@ -2,7 +2,7 @@ Problem Number & Title: High-Precision Bond Pricing Engine
 Candidate Name: Urmit Kaundal
 Institution & Roll Identifier: VIT-AP | 23BCE7406
 GitHub Repository Link: https://github.com/urmit467/yubi
-Target Commit Hash: 155b168
+Target Commit Hash: 155b1689fa49a9c773c1bd887fa22f465eea6b97
 
 1. Problem Definition
 Build a deterministic, high-throughput bond pricing engine that handles market data, complex term-sheet conventions (coupon type, day count, calendar, business-day rule, stubs), day-count fractions, cash-flow schedules, and price elasticity of demand, returning replayable fair prices, yields, risk metrics (DV01, duration, convexity), and elasticity-based quotes.
@@ -17,14 +17,14 @@ Steps:
 6. Compute DV01, modified duration, and convexity using symmetric bump-and-reprice.
 7. Apply a versioned log-log elasticity model via a Lerner markup for the client quote.
 8. Emit an append-only audit record keyed by the SHA-256 hash of all inputs.
-Use Case: A trading desk prices thousands of bonds per batch, reuses cached schedules per term-sheet version, and quotes clients identically across re-runs.
+Use Case: A trading desk prices thousands of bonds per batch, reuses cached schedules per version, and quotes clients identically across re-runs.
 
-Decision Trade-off: Fixed-point decimal over binary floating point. Rationale: cent-exact repeatability and bit-replayable audit; throughput is recovered by caching schedules per term-sheet version and parallelizing independent bonds via a fixed thread pool.
+Decision Trade-off: Fixed-point decimal over binary floating point. Rationale: cent-exact, bit-replayable audit; throughput recovered by caching schedules per term-sheet version and parallelizing independent bonds via fixed thread pool.
 
 3. User Interface Design
 - REST: POST /v1/price and /v1/price/batch; GET /v1/schedule/{isin}; POST /v1/quote.
 - CLI: java -jar bond-pricing-engine.jar --sample.
-- Frontend: React with TanStack Query, card-based Blotter instrument selector, Bond Detail panel (clean/accrued/duration/DV01, price–yield curve), claymorphism UI theme, and Audit/Replay panel keyed by input hash for bit-identical re-runs.
+- Frontend: React with TanStack Query, Blotter instrument selector, Bond Detail panel (clean/accrued/DV01, price–yield), claymorphism UI theme, and Audit/Replay panel keyed by input hash for bit-identical re-runs.
 
 4. System Architecture & Technical Approach
 Formulation:
@@ -42,7 +42,7 @@ where \(t_i\) represents periods derived from accrual fractions.
 - Convexity = (P^- + P^+ − 2P)/(P · Δy^2).
 Data Structures:
 - Versioned TermSheet.
-- Schedule caches keyed by (term_sheet_id, version) backed by Java collections.
+- Schedule caches keyed by (term_sheet_id, version).
 - TreeMap-equivalent sorted-map curve snapshots.
 - Immutable content-hashed snapshots.
 Algorithms:
@@ -54,7 +54,7 @@ Runtime Primitives:
 - Pure functions.
 - Parallel batch processing of independent bonds.
 - Spring MVC REST API.
-- java.math.BigDecimal (DECIMAL128 deterministic) instead of double for financial calculations.
+- java.math.BigDecimal (DECIMAL128) instead of double for financial calculations.
 - java.time for civil dates.
 
 5. Invariants, Concurrency & Edge Conditions
@@ -88,7 +88,7 @@ Results:
 - More than 100k prices/sec/node for cached schedules.
 - p99 single-price latency below 1 ms.
 - Parallel batch speedup approximately proportional to core count due to independent bond pricing.
-Correctness is measured through invariants and golden-file parity rather than predictive accuracy.
+Correctness measured via invariants and golden-file parity.
 
 7. Trade-Off Analysis & Scalability Limits
 Trade-offs:
@@ -109,7 +109,7 @@ Remediation:
 8. AI Assistance Audit Log 
 
 LLM engines / AI development utilities used:
-- Minimal, occasional use of an AI coding assistant for boilerplate snippets, CSS review, and build troubleshooting. The system design, algorithms, Java and TypeScript implementation, test suite, and integration decisions were implemented by me.
+- Minimal AI use for boilerplate snippets and CSS review. The system design, algorithms, Java and TypeScript implementation, test suite, and integration decisions were mine.
 
 Flawed AI-generated logic — diagnosis and fix:
 None submitted as final. Any AI-suggested snippet was reviewed, adapted, or rewritten before inclusion; the final codebase reflects my own implementation.
