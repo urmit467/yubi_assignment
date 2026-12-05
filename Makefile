@@ -19,7 +19,7 @@ build:
 # (the slim runtime image ships only the jar, not maven).
 test:
 	docker build --target builder -t $(IMAGE)-test .
-	docker run --rm --entrypoint mvn $(IMAGE)-test test 2>&1 | tail -n 25
+	docker run --rm --entrypoint mvn $(IMAGE)-test test
 
 # Drop into a container shell for inspection.
 shell:
