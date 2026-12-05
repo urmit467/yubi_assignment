@@ -31,6 +31,12 @@ public class TermSheetRepository {
     }
 
     public TermSheet save(TermSheet ts) {
+        validate(ts);
+        return store.put(ts.id(), ts);
+    }
+
+    /** Validate an arbitrary term sheet without persisting it (used for ephemeral pricing). */
+    public void validate(TermSheet ts) {
         ts.validate();
         for (var entry : ts.callSchedule()) {
             if (entry.date().isBefore(ts.issueDate()) || entry.date().isAfter(ts.maturity())) {
@@ -40,7 +46,6 @@ public class TermSheetRepository {
                 throw new IllegalArgumentException("NonPositiveCallPrice");
             }
         }
-        return store.put(ts.id(), ts);
     }
 
     public List<TermSheet> all() {

@@ -37,6 +37,13 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/v1/price")
 public class PriceController {
+
+    private static final int MAX_BATCH_SIZE = 1000;
+
+    /** Supported yield range: keeps 1 + y/f > 0 and |y/f| < 1 for the stub math. */
+    private static final BigDecimal YIELD_MIN = new BigDecimal("-0.99");
+    private static final BigDecimal YIELD_MAX = new BigDecimal("100");
+
     private final SimpleCalendar cal = new SimpleCalendar(List.of());
     private final TermSheetRepository repo;
 
@@ -47,25 +54,44 @@ public class PriceController {
     @PostMapping
     @ResponseStatus(HttpStatus.OK)
     public PriceResponse price(@RequestBody PriceRequest req) {
-        return priceOne(req);
+        return priceOne(req, false);
     }
 
     @PostMapping("/batch")
     @ResponseStatus(HttpStatus.OK)
     public List<PriceResponse> batch(@RequestBody List<PriceRequest> reqs) {
+        if (reqs == null || reqs.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EmptyBatch");
+        }
+        if (reqs.size() > MAX_BATCH_SIZE) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+                    "BatchTooLarge: max " + MAX_BATCH_SIZE + " requests per batch");
+        }
         // Data-parallel, order-independent: every bond is a pure function of its inputs;
         // thread count cannot change any output. Parallel stream preserves input order.
         return reqs.stream()
                 .parallel()
-                .map(this::priceOne)
+                .map(req -> priceOne(req, true))
                 .toList();
     }
 
-    private PriceResponse priceOne(PriceRequest req) {
+    private PriceResponse priceOne(PriceRequest req, boolean ephemeral) {
+        if (req.yield_() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MissingYield");
+        }
+        validateYield(req.yield_());
         TermSheet ts;
         if (req.termSheet() != null) {
-            // Inline term sheet: register (validate + store) and price it directly.
-            ts = repo.save(req.termSheet());
+            // Inline term sheet: validate without persisting when pricing ephemerally (batch),
+            // so pricing stays a pure function of its inputs with no shared-mutable
+            // side effects under concurrent stress. The single /v1/price endpoint still
+            // registers inline term sheets via save() for client convenience.
+            if (ephemeral) {
+                repo.validate(req.termSheet());
+            } else {
+                repo.save(req.termSheet());
+            }
+            ts = req.termSheet();
         } else {
             ts = repo.find(req.isin())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "unknown isin " + req.isin()));
@@ -83,14 +109,19 @@ public class PriceController {
             input.put("isin", req.isin());
             input.put("settle", req.settle());
             input.put("yield", req.yield_());
+            if (req.termSheet() != null) {
+                input.put("termSheet", req.termSheet());
+            }
             inputHash = AuditService.inputHash(input);
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "audit: " + e.getMessage());
         }
 
+        // Snapshot hash reflects the actual instrument being priced, not a fixed
+        // demo data set, so the audit record is tied to the real inputs.
         String snapshotHash;
         try {
-            snapshotHash = AuditService.snapshotHash(SampleData.all());
+            snapshotHash = AuditService.snapshotHash(List.of(ts));
         } catch (Exception e) {
             snapshotHash = "sha256:unset";
         }
@@ -102,5 +133,12 @@ public class PriceController {
         return new PriceResponse(
                 req.isin(), clean.toString(), dirty.toString(), acc.toString(), req.yield_(),
                 risk.modDuration().toString(), risk.convexity().toString(), risk.dv01().toString(), audit);
+    }
+
+    private void validateYield(BigDecimal y) {
+        if (y.compareTo(YIELD_MIN) < 0 || y.compareTo(YIELD_MAX) > 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "YieldOutOfRange: yield must be between " + YIELD_MIN + " and " + YIELD_MAX);
+        }
     }
 }

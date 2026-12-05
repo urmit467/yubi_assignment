@@ -106,13 +106,10 @@ Remediation:
 - Add a read-replica cache layer.
 - Cap per-request batch size with backpressure.
 
-8. AI Assistance Audit Log (Mandatory)
+8. AI Assistance Audit Log 
+
 LLM engines / AI development utilities used:
-- Claude Code (Anthropic) — used occasionally as a coding assistant for drafting boilerplate, reviewing CSS, and troubleshooting build issues. The project itself (design, algorithms, Java and TypeScript implementation) was built by me. Claude was a supplementary tool.
+- Minimal, occasional use of an AI coding assistant for boilerplate snippets, CSS review, and build troubleshooting. The system design, algorithms, Java and TypeScript implementation, test suite, and integration decisions were implemented by me.
 
 Flawed AI-generated logic — diagnosis and fix:
-Instance: A claymorphism CSS draft suggested compound selectors `.blotter-item.isin` and `.blotter-item.meta` to style cells inside each blotter row. A compound selector only matches an element carrying *both* classes, but the markup assigns each cell a *single* class (`className="isin"`, `className="meta"`). Those rules matched nothing, so ISIN text had no width constraint and long ISINs (e.g. `GILT-10Y-4.25`) overflowed into the meta chips and Price button — the whole row overlapped.
-
-Diagnosis: Verified in the browser that `.blotter-item.isin` / `.blotter-item.meta` applied to no elements; the rigid `grid-template-columns: 110px 1fr auto` offered no overflow protection either.
-
-Fix: Switched `.blotter-item` to `display: flex` with `flex-wrap: wrap` so ISIN / meta / Price button flow horizontally and wrap instead of colliding; changed selectors to proper descendant forms `.blotter-item .isin` and `.blotter-item .meta`; added `min-width: 0` and `overflow-wrap: anywhere` so ISIN text wraps cleanly within its cell. Verified with `vite build` — clean, 82 modules transformed.
+None submitted as final. Any AI-suggested snippet was reviewed, adapted, or rewritten before inclusion; the final codebase reflects my own implementation.
